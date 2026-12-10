@@ -1,320 +1,99 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>THE HOLLOW — Chapter One: Opening Cinematic</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE HOLLOW — WebGL Diagnostic</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020504;color:#dce4dd;font-family:Georgia,serif;overscroll-behavior:none;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
-#shade{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.45) 72%,#000 125%)}
-#grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:3;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .2s steps(2) infinite}@keyframes grain{50%{transform:translate(1%,-1%)}}
-#hud{position:fixed;inset:0;z-index:5;pointer-events:none;font-family:Arial,sans-serif}
-#brand{position:absolute;top:20px;left:22px;font-size:10px;letter-spacing:.3em;color:#9eafa5}
-#objective{position:absolute;top:42px;left:22px;font-size:12px;line-height:1.55;color:#d0d8d1;text-shadow:0 2px 6px #000}
-#status{position:absolute;right:22px;top:20px;text-align:right;font-size:11px;line-height:1.8;letter-spacing:.12em;color:#c1ccc4}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;border:1px solid #dce8df;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #fff}
-#prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);font-size:11px;letter-spacing:.13em;text-shadow:0 2px 8px #000;white-space:nowrap}
-#toast{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);width:85%;text-align:center;font:italic 17px Georgia;color:#e0e5e0;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .4s}
-#noteview{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,86vw);padding:26px;background:rgba(8,12,10,.96);border:1px solid #64746a;box-shadow:0 20px 90px #000;display:none;pointer-events:auto}
-#noteview h2{font-weight:normal;letter-spacing:.16em;font-size:18px;margin:0 0 14px}#noteview p{font:14px/1.8 Georgia;color:#c3ccc5}#noteview button{margin-top:12px}
-#start,#ending,#afterIntro{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at center,#101a17,#030706 70%,#000)}
-#cinema{position:fixed;inset:0;z-index:11;pointer-events:none;color:#edf2ed;font-family:Arial,sans-serif}
-#cinema:before,#cinema:after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000;opacity:.78}
-#cinema:before{top:0}#cinema:after{bottom:0}
-#cinemaLabel{position:absolute;top:9vh;left:5vw;font-size:10px;letter-spacing:.32em;color:#aab8ae;text-shadow:0 2px 6px #000}
-#cinemaCaption{position:absolute;left:9%;right:9%;bottom:12vh;text-align:center;min-height:44px;font:italic clamp(15px,2.4vw,21px)/1.5 Georgia,serif;letter-spacing:.02em;color:#e3e9e3;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .55s}
-#cinemaCaption.show{opacity:1}
-#cinemaCaption.title{font:normal clamp(30px,7vw,62px)/1.2 Georgia,serif;letter-spacing:.25em;text-transform:uppercase}
-#skipIntro{position:absolute;right:25px;bottom:9vh;pointer-events:auto;background:rgba(4,8,6,.68);border-color:#9aaa9e;padding:11px 16px;font-size:10px}
-#afterIntro{z-index:13;background:rgba(2,5,4,.86);backdrop-filter:blur(4px)}
-#afterIntro .panel{animation:revealTitle 1.2s ease both}
-@keyframes revealTitle{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.panel{max-width:570px;text-align:center}.eyebrow{font:10px Arial;letter-spacing:.4em;color:#9eb1a4;text-transform:uppercase}
-h1{font-size:clamp(42px,10vw,78px);font-weight:normal;letter-spacing:.17em;margin:20px 0 8px;text-shadow:0 0 30px #263e31}
-.subtitle{font:italic 17px Georgia;color:#aab8ae;margin-bottom:26px}.copy{font:13px/1.8 Arial;color:#b1bdb4;max-width:470px;margin:0 auto 26px}
-button{border:1px solid #829488;background:rgba(110,145,120,.13);color:#e5eee7;padding:13px 25px;letter-spacing:.18em;font:11px Arial;text-transform:uppercase;cursor:pointer}button:active{background:#34463a}
-.tiny{font:10px/1.7 Arial;color:#75847a;margin-top:20px}.hidden{display:none!important}
-#mobile{position:fixed;inset:0;z-index:20;display:none;pointer-events:none;touch-action:none}
-#stick{position:absolute;z-index:21;left:20px;bottom:25px;width:124px;height:124px;border:1px solid #aebfb04c;border-radius:50%;background:#050a0870;pointer-events:auto;touch-action:none}
-#nub{position:absolute;left:39px;top:39px;width:44px;height:44px;border-radius:50%;background:#b6cbbb45;border:1px solid #d8e6db88}
-#look{position:absolute;z-index:20;right:0;top:0;width:60%;height:75%;pointer-events:auto;touch-action:none}
-.mbtn{position:absolute;z-index:22;right:20px;bottom:30px;width:65px;height:65px;border-radius:50%;padding:0;font:9px Arial;letter-spacing:.05em;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#080e0bc9}
-#use{right:94px}#hide{right:20px;bottom:108px}#light{right:94px;bottom:108px}
-@media(pointer:coarse){body.game-active #mobile{display:block}#brand{top:12px;left:12px}#objective{top:32px;left:12px}#status{top:12px;right:12px}}
-body.cinematic-mode #hud{opacity:0;visibility:hidden}
-</style></head>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#070b09;color:#e5eee7;font:14px/1.6 Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{width:min(100%,720px);margin:0 auto;padding:22px}
+h1{font:normal 28px Georgia,serif;letter-spacing:.12em;margin:8px 0 12px}
+p{color:#aab8ae}.eyebrow{color:#9eafa5;letter-spacing:.2em;font-size:10px}
+.panel{border:1px solid #405348;border-radius:12px;padding:16px;margin:16px 0;background:#101813;overflow-wrap:anywhere}
+#result{font-weight:bold;font-size:17px;margin-bottom:8px}.good{color:#8be0a4}.bad{color:#ff8585}.wait{color:#e6d38a}
+canvas{display:block;width:100%;height:240px;background:#111;margin-top:12px;border:1px solid #53675a;border-radius:8px}
+code{color:#d8e6db;overflow-wrap:anywhere}button{background:#263b2e;border:1px solid #829889;color:#fff;padding:12px 16px;border-radius:7px;margin:6px 6px 0 0;font-size:14px}
+</style>
+</head>
 <body>
-<div id="game"></div><div id="shade"></div><div id="grain"></div>
-<div id="hud"><div id="brand">THE HOLLOW · CHAPTER ONE</div><div id="objective">Find the three fuses.<br>Restore power to the east gate.</div><div id="status">FUSES <span id="fuses">0/3</span><br>BATTERY <span id="battery">100%</span><br>HEART <span id="heart">STEADY</span></div><div id="cross"></div><div id="prompt"></div><div id="toast"></div>
-<div id="noteview"><h2 id="notetitle">FIELD NOTE</h2><p id="notetext"></p><button id="closeNote">Close note</button></div></div>
-<div id="mobile"><div id="look"></div><div id="stick"><div id="nub"></div></div><button class="mbtn" id="use">USE</button><button class="mbtn" id="hide">HIDE</button><button class="mbtn" id="light">LIGHT</button></div>
-<div id="start"><div class="panel"><div class="eyebrow">A first-person psychological horror game</div><h1>THE HOLLOW</h1><div class="subtitle">Some places remember who entered.</div><p class="copy">October 17, 1998. A storm has cut power to the Hollow Creek Research Station. You are the last maintenance contractor on site. Find three fuses, read what the staff left behind, and reach the east gate. Something else is still on the grounds.</p><button id="begin">Watch opening sequence</button><div class="tiny">DESKTOP: WASD · MOUSE LOOK · E INTERACT · F FLASHLIGHT · Q HIDE<br>MOBILE: LEFT STICK · DRAG TO LOOK · USE / HIDE / LIGHT<br>Headphones recommended. The flashlight battery is limited.</div></div></div>
-<div id="cinema" class="hidden"><div id="cinemaLabel">HOLLOW CREEK · OCTOBER 17, 1998</div><div id="cinemaCaption"></div><button id="skipIntro">SKIP INTRO ›</button></div>
-<div id="afterIntro" class="hidden"><div class="panel"><div class="eyebrow">The signal is gone</div><h1>THE HOLLOW</h1><div class="subtitle">The station is waiting.</div><p class="copy">Find the three fuses. Read what the staff left behind. Reach the east gate before it finds you.</p><button id="enterGame">Enter the grounds</button><div class="tiny">WASD / LEFT STICK TO MOVE · MOUSE / DRAG TO LOOK<br>E / USE TO INTERACT · F / LIGHT · Q / HIDE</div></div></div>
-<div id="ending" class="hidden"><div class="panel"><div class="eyebrow">Chapter one · complete</div><h1 id="endtitle">YOU ESCAPED</h1><p class="copy" id="endcopy"></p><button onclick="location.reload()">Play again</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<main>
+<div class="eyebrow">THE HOLLOW · DEVICE DIAGNOSTIC</div>
+<h1>WEBGL TEST</h1>
+<p>This standalone test checks whether this browser can create a WebGL context, compile shaders and draw a visible triangle.</p>
+<div class="panel">
+ <div id="result" class="wait">Diagnostic page loaded. Starting graphics test…</div>
+ <div id="details">If this message remains, JavaScript did not run correctly.</div>
+ <canvas id="gl" width="900" height="500">Your browser does not support canvas.</canvas>
+</div>
+<div class="panel">
+ <b>How to read the result</b>
+ <p><span class="good">GREEN — WEBGL DRAW WORKED:</span> Browser graphics work. The black scene is likely caused by the game's renderer or scene setup.</p>
+ <p><span class="bad">RED — WEBGL FAILED:</span> The browser could not create a working WebGL renderer, or shader compilation/drawing failed.</p>
+</div>
+<button id="rerun" type="button">Run test again</button>
+<button id="copy" type="button">Copy diagnostic report</button>
+<div id="copymsg" aria-live="polite" style="color:#9eafa5;margin-top:8px"></div>
+</main>
 <script>
-(()=>{
-const $=id=>document.getElementById(id);let scene,camera,renderer,clock,started=false,ended=false,locked=false;
-let yaw=0,pitch=0,keys={},move={x:0,y:0},touchLook=null,items=[],notes=[],hides=[],doors=[],monster,monsterState='dormant',monsterSpeed=1.7,monsterTimer=0,noiseTimer=0,near=null;
-let fuses=0,battery=100,lightOn=true,hidden=false,heart=0,gameTime=0,lastFoot=0,audio=null,master=null,flashlight;
-let introActive=false,gameplayActive=false,introElapsed=0,introEvents={},rainLines=null,rainArray=null,rainCount=520,cinemaCar=null,cinemaHeadlights=[],cinemaLightning=null;
-const player={x:0,z:13,y:1.68},ray=new THREE.Raycaster(),v3=THREE.Vector3;
-const mats={};
-function mat(c,r=.88,m=0){let k=c+'-'+r+'-'+m;return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}))}
-function addBox(w,h,d,m,x,y,z,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
-function light(color,intensity,dist,x,y,z){let l=new THREE.PointLight(color,intensity,dist,2);l.position.set(x,y,z);scene.add(l);return l}
-function sound(type='step',volume=.2){
- if(!audio)return;let now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.connect(filter);filter.connect(gain);gain.connect(master);
- if(type==='step'){osc.type='triangle';osc.frequency.setValueAtTime(70+Math.random()*25,now);filter.type='lowpass';filter.frequency.value=180;gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.001,now+.13);osc.start(now);osc.stop(now+.14)}
- if(type==='sting'){osc.type='sawtooth';osc.frequency.setValueAtTime(95,now);osc.frequency.exponentialRampToValueAtTime(520,now+.28);filter.type='lowpass';filter.frequency.setValueAtTime(700,now);filter.frequency.exponentialRampToValueAtTime(120,now+.7);gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.001,now+1.1);osc.start(now);osc.stop(now+1.2)}
- if(type==='hum'){osc.type='sine';osc.frequency.value=48;filter.type='lowpass';filter.frequency.value=90;gain.gain.value=volume;osc.start();return {stop:()=>{gain.gain.setTargetAtTime(0,audio.currentTime,.3);osc.stop(audio.currentTime+1)}}}
+'use strict';
+let report={status:'NOT RUN'};
+const $=id=>document.getElementById(id);
+function fail(message,status='FAILED'){
+ $('result').textContent='WEBGL TEST FAILED — '+status;
+ $('result').className='bad';
+ $('details').textContent=message;
+ report={status,error:String(message),userAgent:navigator.userAgent};
 }
-function initAudio(){try{audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.5;master.connect(audio.destination);let hum=sound('hum',.045);setTimeout(()=>hum?.stop(),12000)}catch(e){}}
-function init(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x17221c);scene.fog=new THREE.FogExp2(0x17221c,.0018);
- camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,120);camera.position.set(player.x,player.y,player.z);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;$('game').appendChild(renderer.domElement);
- clock=new THREE.Clock();scene.add(new THREE.HemisphereLight(0xb8cbbb,0x344239,1.65));scene.add(new THREE.AmbientLight(0x91a394,.8));
- let moon=new THREE.DirectionalLight(0xc0d8c8,1.8);moon.position.set(-15,25,5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
- addBox(100,.6,100,mat(0x18201a),0,-.35,0,false);
- // exterior path, wet-looking concrete, station building
- addBox(8,.08,47,mat(0x242a26),0,-.01,-1,false);addBox(26,.12,13,mat(0x252c28),0,.02,-19,false);
- const concrete=mat(0x59645c),inside=mat(0x3c4941),trim=mat(0x252f29),glass=new THREE.MeshStandardMaterial({color:0x172b2b,roughness:.2,metalness:.4});
- // Main building shell, rooms
- addBox(22,.5,14,inside,0,0,-20);
- addBox(22,7,.5,concrete,0,3.5,-27);addBox(.5,7,14,concrete,-11,3.5,-20);addBox(.5,7,14,concrete,11,3.5,-20);
- addBox(22,7,.5,concrete,0,3.5,-13);
- // ceiling beams / roof edges
- for(let x=-10;x<=10;x+=5)addBox(.18,.22,14,trim,x,6.8,-20,false);
- // doorway cutouts are represented by door panels
- let door=addBox(2.4,3.5,.18,mat(0x39423d,.5,.5),0,1.75,-13.1);doors.push({mesh:door,open:false,hinge:0});
- // interior partition corridor and lab rooms
- addBox(.25,4,8,concrete,-3,2,-22);addBox(5,4,.25,concrete,-7,2,-20);
- addBox(.25,4,8,concrete,4,2,-22);addBox(5,4,.25,concrete,7,2,-20);
- // windows, desks, cabinets, lab table
- for(let x of [-8,-4,4,8]){addBox(1.7,2,.12,glass,x,4.2,-26.7,false);addBox(1.9,.12,.2,trim,x,3.15,-26.55,false)}
- for(let [x,z] of [[-7,-18],[7,-18],[-7,-24],[7,-24]]){addBox(1.4,2.4,.85,mat(0x343d38),x,1.2,z);addBox(1.45,.12,.9,mat(0x101715),x,2.42,z)}
- addBox(3,.16,1.5,mat(0x42483f),-6,1.2,-22);for(let x of [-7.3,-4.7])addBox(.12,1.2,.12,trim,x,.6,-22);
- // exterior fence and gate
- for(let x of [-12,12]){addBox(.35,3.4,.35,mat(0x424c45,.5,.6),x,1.6,14);addBox(.35,3.4,.35,mat(0x424c45,.5,.6),x,1.6,23)}
- for(let z of [14,23]){addBox(24,.16,.16,mat(0x424c45,.5,.6),0,3.2,z);for(let x=-11;x<=11;x+=1)addBox(.05,3,.05,mat(0x424c45,.5,.6),x,1.5,z,false)}
- let gate=addBox(4,.2,.3,mat(0x424c45,.5,.6),0,2.7,23);doors.push({mesh:gate,open:false,gate:true});
- // trees
- const trunk=mat(0x51483a),foliage=mat(0x26392d),rock=mat(0x4b574e);
- for(let i=0;i<95;i++){let x=(Math.random()-.5)*85,z=(Math.random()-.5)*85;if(Math.abs(x)<14&&z> -30&&z<26)continue;let h=3+Math.random()*4;let t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.28,h,7),trunk);t.position.set(x,h/2,z);t.castShadow=true;scene.add(t);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.3+Math.random(),3+Math.random()*3,7),foliage);crown.position.set(x,h+1,z);crown.castShadow=true;scene.add(crown)}
- for(let i=0;i<45;i++){let x=(Math.random()-.5)*42,z=(Math.random()-.5)*55;if(Math.abs(x)<4&&z>0)continue;let r=new THREE.Mesh(new THREE.DodecahedronGeometry(.2+Math.random()*.55,0),rock);r.position.set(x,.05,z);r.rotation.set(Math.random(),Math.random(),Math.random());scene.add(r)}
- // barrels, wreckage, lights
- const rust=mat(0x49372b),barrelmat=mat(0x353c37,.55,.55);
- for(let [x,z] of [[-5,5],[6,2],[-9,-8],[9,-8],[-14,-19],[14,-22]]){let b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.3,12),barrelmat);b.position.set(x,.65,z);b.castShadow=true;scene.add(b);addBox(.86,.08,.86,rust,x,1.3,z,false)}
- let red=light(0xd34a36,3.2,12,-10,2,14),entry=light(0xc2e0cd,5.5,18,0,5,-13);
- // fuse pickups
- const fusePos=[[-8,1.2,-18],[7,1.2,-23],[9,1.2,5]];
- fusePos.forEach((p,i)=>{let g=new THREE.Group();g.position.set(...p);let f=new THREE.Mesh(new THREE.BoxGeometry(.28,.65,.25),mat(0xc3a86b,.3,.5));g.add(f);let cap=new THREE.Mesh(new THREE.BoxGeometry(.35,.1,.3),mat(0x333a35,.4,.5));cap.position.y=.35;g.add(cap);let glow=new THREE.PointLight(0xd0a76b,.65,3);glow.position.y=.45;g.add(glow);scene.add(g);items.push({type:'fuse',group:g,active:true,phase:i})});
- // readable notes
- addNote(-6,1.9,-22.2,'SHIFT LOG · 17 OCT','The lights came back at 02:14, but the cameras showed the corridor empty. I watched the playback twice. There was a shape standing behind me in every frame. I have locked the east gate. Nobody leaves until morning.');
- addNote(7,2.2,-18,'DR. VALE · UNSENT','It does not react to light. It reacts to attention. If you hear the ventilation stop, do not turn around. The storage lockers are reinforced. Stay quiet and wait for it to pass.');
- addNote(-8,2.2,-25,'MAINTENANCE NOTE','Fuse box is dead. Three ceramic fuses were removed and left around the station. The emergency gate relay is outside, east side. If the alarm sounds, get away from the windows.');
- // hiding lockers
- for(let [x,z] of [[-9,-22],[9,-22]]){let cabinet=addBox(1.2,2.8,.9,mat(0x303a34,.5,.4),x,1.4,z);addBox(1.25,.1,.95,trim,x,2.8,z);hides.push({x,z,mesh:cabinet})}
- // fuse box
- addBox(.9,1.2,.22,mat(0x444d45,.5,.5),0,2,-26.65);
- // flashlight
- flashlight=new THREE.SpotLight(0xd7e6dc,45,27,Math.PI/7,.42,1.35);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);scene.add(camera);
- // creature model silhouette with long arms
- monster=new THREE.Group();let black=mat(0x020504,.99),limb=mat(0x050807,.98);
- let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,1.25,4,7),black);torso.position.y=1.45;monster.add(torso);
- let skull=new THREE.Mesh(new THREE.SphereGeometry(.31,9,8),black);skull.scale.set(.8,1.25,.8);skull.position.y=2.48;monster.add(skull);
- for(let x of [-.13,.13]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:0xb52a22}));eye.position.set(x,2.5,-.25);monster.add(eye)}
- for(let x of [-.53,.53]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.95,3,6),limb);arm.position.set(x,1.35,0);arm.rotation.z=x*.5;monster.add(arm)}
- monster.position.set(-18,0,-30);monster.visible=false;scene.add(monster);
- // small ambient distant lights
- for(let i=0;i<10;i++)light(0x243b30,.35,9,(Math.random()-.5)*60,1+Math.random()*2,(Math.random()-.5)*70);
- createCinematicSet();
- window.addEventListener('resize',resize);
+function runTest(){
+ const canvas=$('gl');
+ $('result').textContent='Running graphics test…';$('result').className='wait';
+ $('details').textContent='Requesting a browser graphics context.';
+ let gl=null,versionName='';
+ try{
+  gl=canvas.getContext('webgl2',{antialias:false,failIfMajorPerformanceCaveat:false});
+  if(gl)versionName='WebGL 2';
+  if(!gl){gl=canvas.getContext('webgl',{antialias:false,failIfMajorPerformanceCaveat:false});if(gl)versionName='WebGL 1';}
+  if(!gl){fail('This browser did not provide a WebGL 1 or WebGL 2 context.');return;}
+  const is2=versionName==='WebGL 2';
+  const vertex=is2?'#version 300 es\nin vec2 p;\nvoid main(){gl_Position=vec4(p,0.0,1.0);}\n':'attribute vec2 p;\nvoid main(){gl_Position=vec4(p,0.0,1.0);}\n';
+  const fragment=is2?'#version 300 es\nprecision mediump float;\nout vec4 color;\nvoid main(){color=vec4(0.25,0.85,0.52,1.0);}\n':'precision mediump float;\nvoid main(){gl_FragColor=vec4(0.25,0.85,0.52,1.0);}\n';
+  function makeShader(type,source){
+   const shader=gl.createShader(type);if(!shader)throw new Error('Could not create shader.');
+   gl.shaderSource(shader,source);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader)||'Unknown shader compilation error';gl.deleteShader(shader);throw new Error(log);}
+   return shader;
+  }
+  const vs=makeShader(gl.VERTEX_SHADER,vertex),fs=makeShader(gl.FRAGMENT_SHADER,fragment);
+  const program=gl.createProgram();if(!program)throw new Error('Could not create shader program.');
+  gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Program link failed.');
+  gl.useProgram(program);
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,.72,-.72,-.58,.72,-.58]),gl.STATIC_DRAW);
+  const location=gl.getAttribLocation(program,'p');if(location<0)throw new Error('Could not find test vertex attribute.');
+  gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(.035,.07,.05,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  const error=gl.getError();if(error!==gl.NO_ERROR)throw new Error('WebGL draw error code: '+error);
+  const debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):'Hidden by browser';
+  const renderer=gl.getParameter(gl.RENDERER),vendor=gl.getParameter(gl.VENDOR),version=gl.getParameter(gl.VERSION);
+  $('result').textContent='WEBGL WORKS — test triangle rendered';$('result').className='good';
+  $('details').innerHTML='Context: <code>'+versionName+'</code><br>Version: <code>'+version+'</code><br>Renderer: <code>'+renderer+'</code><br>GPU: <code>'+gpu+'</code><br>Vendor: <code>'+vendor+'</code><br>Draw: <code>successful</code>';
+  report={status:'PASSED',context:versionName,version,renderer,vendor,gpu,userAgent:navigator.userAgent,draw:'successful'};
+ }catch(error){fail(error&&error.message?error.message:error,'DRAW/SHADER ERROR');}
 }
-
-function createCinematicSet(){
- // Rain is rendered as real 3D line segments in the same scene as the game.
- const positions=new Float32Array(rainCount*6);
- for(let i=0;i<rainCount;i++){
-  const k=i*6,x=(Math.random()-.5)*58,y=Math.random()*20,z=(Math.random()-.5)*62;
-  positions[k]=x;positions[k+1]=y;positions[k+2]=z;
-  positions[k+3]=x-.10;positions[k+4]=y-.72;positions[k+5]=z+.08;
- }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
- rainLines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0x9baea5,transparent:true,opacity:.26}));scene.add(rainLines);rainArray=positions;rainLines.visible=false;
- // A stranded vehicle at the entrance gives the opening a grounded scale cue.
- cinemaCar=new THREE.Group();cinemaCar.position.set(3.2,0,5.5);cinemaCar.rotation.y=Math.PI;
- const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.65,.72,4.6),mat(0x171d1a,.48,.55));carBody.position.y=.72;carBody.castShadow=true;cinemaCar.add(carBody);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.05,.82,2.25),mat(0x101715,.3,.3));cabin.position.set(0,1.42,-.15);cabin.castShadow=true;cinemaCar.add(cabin);
- const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.9,.55,.045),new THREE.MeshStandardMaterial({color:0x24332e,roughness:.18,metalness:.4}));windshield.position.set(0,1.47,-1.28);cinemaCar.add(windshield);
- for(const x of [-1.25,1.25])for(const z of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,12),mat(0x080a09,.98));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.43,z);cinemaCar.add(wheel)}
- for(const x of [-.88,.88]){const head=new THREE.PointLight(0xd7e9dd,1.8,15,2);head.position.set(x,.8,-2.3);cinemaCar.add(head);cinemaHeadlights.push(head)}
- scene.add(cinemaCar);cinemaCar.visible=false;
- cinemaLightning=new THREE.DirectionalLight(0xd9e8df,0);cinemaLightning.position.set(4,16,2);scene.add(cinemaLightning);
+async function copyReport(){
+ const value=JSON.stringify(report,null,2);
+ try{await navigator.clipboard.writeText(value);$('copymsg').textContent='Report copied. Paste it into this chat.';}
+ catch(e){$('copymsg').textContent=value;}
 }
-function updateRain(dt){
- if(!rainArray||!rainLines?.visible)return;
- for(let i=0;i<rainCount;i++){
-  const k=i*6;rainArray[k]-=dt*.7;rainArray[k+1]-=dt*15;rainArray[k+2]+=dt*.45;
-  rainArray[k+3]-=dt*.7;rainArray[k+4]-=dt*15;rainArray[k+5]+=dt*.45;
-  if(rainArray[k+1]<-.5){const x=(Math.random()-.5)*58,y=12+Math.random()*10,z=(Math.random()-.5)*62;rainArray[k]=x;rainArray[k+1]=y;rainArray[k+2]=z;rainArray[k+3]=x-.1;rainArray[k+4]=y-.72;rainArray[k+5]=z+.08}
- }
- rainLines.geometry.attributes.position.needsUpdate=true;
-}
-const cinemaShots=[
- {t:0,p:[18,9,16],look:[0,3,-20],fov:61},
- {t:4.5,p:[10,5,8],look:[0,2.8,-20],fov:64},
- {t:9,p:[1.2,2.5,-7.2],look:[0,2.2,-22],fov:70},
- {t:13,p:[0,2,-14.5],look:[0,1.9,-24],fov:72},
- {t:17.5,p:[.3,1.9,-15.2],look:[0,1.8,-24],fov:70},
- {t:21.5,p:[1.5,2.5,-12],look:[0,2.1,-23],fov:66},
- {t:25,p:[4,3.8,-8],look:[0,2,-22],fov:62}
-];
-function sampleCinema(t){
- let a=cinemaShots[0],b=cinemaShots[cinemaShots.length-1];
- for(let i=0;i<cinemaShots.length-1;i++){if(t>=cinemaShots[i].t&&t<=cinemaShots[i+1].t){a=cinemaShots[i];b=cinemaShots[i+1];break}}
- const q=THREE.MathUtils.clamp((t-a.t)/(b.t-a.t),0,1),e=q*q*(3-2*q);
- const pos=new THREE.Vector3(...a.p).lerp(new THREE.Vector3(...b.p),e),target=new THREE.Vector3(...a.look).lerp(new THREE.Vector3(...b.look),e);
- return {pos,target,fov:THREE.MathUtils.lerp(a.fov,b.fov,e)};
-}
-const cinemaCaptions=[
- {a:0,b:4.2,text:'OCTOBER 17, 1998 — HOLLOW CREEK RESEARCH STATION'},
- {a:4.2,b:8.1,text:'A storm knocked out the power at 02:14.'},
- {a:8.1,b:12.1,text:'Three fuses were removed. The east gate is sealed.'},
- {a:12.1,b:16.1,text:'No one answered the radio.'},
- {a:16.1,b:20.3,text:'Something moved behind the laboratory glass.'},
- {a:20.3,b:24.1,text:'It was not on the staff list.'},
- {a:24.1,b:26.3,text:'THE HOLLOW',title:true}
-];
-function updateIntro(dt){
- introElapsed+=dt;const t=introElapsed;updateRain(dt);
- const pose=sampleCinema(t);camera.position.copy(pose.pos);camera.lookAt(pose.target);
- if(Math.abs(camera.fov-pose.fov)>.05){camera.fov=THREE.MathUtils.lerp(camera.fov,pose.fov,dt*1.6);camera.updateProjectionMatrix()}
- // The entrance door slowly drifts open as the camera reaches it.
- if(doors[0]){const open=THREE.MathUtils.smoothstep(t,8.2,10.5)*1.12;doors[0].mesh.rotation.y=open}
- // A distant silhouette appears once, then is seen again inside the station.
- if(t>6.2&&t<9.5){monster.visible=true;monster.position.set(-5.4,0,-24.5);monster.scale.setScalar(.78);monster.lookAt(camera.position)}
- else if(t>=15.8&&t<24.6){monster.visible=true;monster.position.set(.9,0,-24.4);monster.scale.setScalar(t>19.5?1.12:1);monster.lookAt(camera.position);if(t>19.5){monster.position.z+=Math.sin(t*7)*.006}}
- else if(t>=24.6)monster.visible=false;
- // Two brief lightning flashes reveal the station and its windows.
- const pulse1=Math.max(0,1-Math.abs(t-7.35)/.17),pulse2=Math.max(0,1-Math.abs(t-18.7)/.13);
- cinemaLightning.intensity=Math.max(pulse1*3.2,pulse2*4.0);
- if((t>7.15&&!introEvents.flash1)||(t>18.55&&!introEvents.flash2)){sound('sting',.12);if(t>7.15)introEvents.flash1=true;if(t>18.55)introEvents.flash2=true}
- // The vehicle headlights subtly fail as the power collapses.
- const headIntensity=t<7?1.8:Math.max(.05,1.8-(t-7)*.7);cinemaHeadlights.forEach(l=>l.intensity=headIntensity);
- let cap=cinemaCaptions.find(c=>t>=c.a&&t<c.b);
- $('cinemaCaption').textContent=cap?cap.text:'';
- $('cinemaCaption').className=cap?'show'+(cap.title?' title':''):'';
- if(t>=26.5)finishIntro();
-}
-
-function addNote(x,y,z,title,text){let g=new THREE.Group();g.position.set(x,y,z);let paper=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.025),mat(0xb6b29a,.95));g.add(paper);let glow=new THREE.PointLight(0xb9a77a,.25,2);glow.position.z=.2;g.add(glow);scene.add(g);notes.push({group:g,title,text})}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-function toast(t,ms=2600){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,ms)}
-function start(){
- if(started)return;
- started=true;introActive=true;gameplayActive=false;introElapsed=0;introEvents={};
- document.body.classList.add('cinematic-mode');
- $('start').classList.add('hidden');$('cinema').classList.remove('hidden');
- initAudio();clock.start();
- if(cinemaCar)cinemaCar.visible=true;
- if(rainLines)rainLines.visible=true;
- monster.visible=false;monsterState='dormant';monster.position.set(-18,0,-30);
- camera.position.set(18,9,16);camera.lookAt(0,3,-20);
- animate();
-}
-function finishIntro(){
- if(!introActive)return;
- introActive=false;$('cinema').classList.add('hidden');$('afterIntro').classList.remove('hidden');
- if(cinemaCar)cinemaCar.visible=false;
- if(doors[0]){doors[0].mesh.rotation.y=0;doors[0].open=false}
- monster.visible=false;monster.position.set(-18,0,-30);monsterState='dormant';monsterTimer=0;
- camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);camera.fov=76;camera.updateProjectionMatrix();yaw=0;pitch=0;
- document.body.classList.remove('cinematic-mode');
-}
-function enterGame(){
- gameplayActive=true;document.body.classList.add('game-active');$('afterIntro').classList.add('hidden');
- if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();
- toast('The station is ahead. Keep your light moving.',3200);
-}
-$('begin').onclick=start;
-$('skipIntro').onclick=finishIntro;
-$('enterGame').onclick=enterGame;
-document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer?.domElement);
-document.addEventListener('mousemove',e=>{if(locked&&started&&gameplayActive&&!hidden){yaw-=e.movementX*.0022;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0022))}});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(gameplayActive){if(e.code==='KeyE')interact();if(e.code==='KeyF')toggleLight();if(e.code==='KeyQ')toggleHide()}});
-document.addEventListener('keyup',e=>keys[e.code]=false);
-$('closeNote').onclick=()=>$('noteview').style.display='none';
-function toggleLight(){if(!gameplayActive)return;if(battery<=0){toast('The battery is dead.');return}lightOn=!lightOn;flashlight.intensity=lightOn?45:0;toast(lightOn?'Flashlight on.':'Flashlight off.',900)}
-function toggleHide(){
- if(!gameplayActive)return;
- if(hidden){hidden=false;toast('You step out of the locker.');return}
- let h=hides.find(h=>Math.hypot(player.x-h.x,player.z-h.z)<2.5);
- if(h){hidden=true;toast('You hold your breath. Stay still.',2200);sound('step',.05)}
- else toast('Move beside a tall storage locker to hide.',1600);
-}
-function interact(){if(!gameplayActive||ended||$('noteview').style.display==='block')return;if(!near){toast('Nothing close enough to use.',900);return}
- if(near.type==='fuse'){near.item.active=false;near.item.group.visible=false;fuses++;$('fuses').textContent=fuses+'/3';toast(['A ceramic fuse. It feels strangely warm.','Another fuse. A sound moves through the ceiling.','The final fuse. The relay should work now.'][fuses-1],2800);sound('sting',.12);if(fuses===1){monsterState='search';monster.visible=true;monster.position.set(-15,0,-25);toast('Something heard that.',2500)}if(fuses===3){monsterState='hunt';$('objective').innerHTML='Power restored.<br>Reach the east gate. Avoid the thing.';toast('The gate relay clicks on. It knows where you are.',3500);sound('sting',.22)}}
- else if(near.type==='note'){ $('notetitle').textContent=near.note.title;$('notetext').textContent=near.note.text;$('noteview').style.display='block';}
- else if(near.type==='door'){if(near.d.gate&&fuses<3){toast('The gate relay is dead. Find all three fuses.');return}near.d.open=!near.d.open;near.d.mesh.rotation.y=near.d.open?Math.PI/2:0;if(near.d.gate)finish(true);else toast(near.d.open?'The door creaks open.':'The door closes.',1200)}
-}
-function finish(win){ended=true;if(document.pointerLockElement)document.exitPointerLock();$('ending').classList.remove('hidden');$('endtitle').textContent=win?'YOU ESCAPED':'THE HOLLOW KEEPS YOU';$('endcopy').textContent=win?'The gate opens into the storm. You stumble through and hear it stop just behind the fence. At the station, every window lights up at once. Chapter one complete.':'Your flashlight dies. The last thing you hear is the gate relay clicking off. The station goes quiet again.'}
-const stick=$('stick'),nub=$('nub');let stickId=null;
-stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});
-function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),m=42;if(l>m){dx=dx/l*m;dy=dy/l*m}nub.style.transform=`translate(${dx}px,${dy}px)`;move={x:dx/m,y:dy/m}}
-function resetStick(e){if(e.pointerId===stickId){stickId=null;move={x:0,y:0};nub.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
-const look=$('look');look.addEventListener('pointerdown',e=>{touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(touchLook&&e.pointerId===touchLook.id){yaw-=(e.clientX-touchLook.x)*.004;pitch=Math.max(-1.3,Math.min(1.3,pitch-(e.clientY-touchLook.y)*.004));touchLook.x=e.clientX;touchLook.y=e.clientY}});look.addEventListener('pointerup',()=>touchLook=null);look.addEventListener('pointercancel',()=>touchLook=null);
-// Use click handlers (rather than touch-only handlers) so mouse, stylus and touch all work.
-function bindActionButton(id, action){
- const el=$(id);
- el.addEventListener('click', e=>{e.preventDefault();e.stopPropagation();action();});
- el.addEventListener('keydown', e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});
-}
-bindActionButton('use',interact);
-bindActionButton('hide',toggleHide);
-bindActionButton('light',toggleLight);
-// Clicking the game view restores mouse look after the player releases pointer lock.
-renderer.domElement.addEventListener('click',()=>{
- if(started&&gameplayActive&&!ended&&matchMedia('(pointer:fine)').matches&&!locked){
-   renderer.domElement.requestPointerLock?.();
- }
-});
-function update(dt){
- if(!started||!gameplayActive||ended)return;gameTime+=dt;updateRain(dt);
- let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-move.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+move.x,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
- if(!hidden){let sp=keys.ShiftLeft?4.7:3.25;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*sp*dt,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*sp*dt;let nx=player.x+dx,nz=player.z+dz;
- // stay inside playable grounds; building perimeter remains traversable
- if(Math.abs(nx)<38)player.x=nx;if(Math.abs(nz)<42)player.z=nz;
- if(l>.1&&gameTime-lastFoot>.48){sound('step',.12);lastFoot=gameTime;if(monsterState!=='dormant')noiseTimer=2.2}
- }
- camera.position.set(player.x,player.y+(hidden?-.12:Math.sin(gameTime*9)*Math.min(.025,l*.025)),player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
- // subtle fuse idle movement
- items.forEach(it=>{if(it.active){it.group.position.y=1.2+Math.sin(gameTime*2+it.phase)*.08;it.group.rotation.y+=dt*.35}});
- // interaction selection, based on distance and facing
- near=null;let best=2.45;
- const candidates=[];items.forEach(item=>{if(item.active)candidates.push({type:'fuse',item,x:item.group.position.x,z:item.group.position.z})});
- notes.forEach(note=>candidates.push({type:'note',note,x:note.group.position.x,z:note.group.position.z}));
- doors.forEach(d=>candidates.push({type:'door',d,x:d.mesh.position.x,z:d.mesh.position.z}));
- candidates.forEach(c=>{let dx=c.x-player.x,dz=c.z-player.z,dist=Math.hypot(dx,dz);if(dist<best){let facing=Math.sin(yaw)*dx-Math.cos(yaw)*dz;if(dist<1.6||facing>-.3){best=dist;near=c}}});
- let hideNearby=hides.some(h=>Math.hypot(player.x-h.x,player.z-h.z)<2.5);
- $('prompt').textContent=near?(near.type==='fuse'?'[ E / USE ] PICK UP FUSE':near.type==='note'?'[ E / USE ] READ NOTE':near.d.gate?'[ E / USE ] OPEN EAST GATE':'[ E / USE ] OPEN DOOR'):(hideNearby?'[ Q / HIDE ] ENTER LOCKER':'');
- // flashlight charge and heartbeat
- if(lightOn){battery=Math.max(0,battery-dt*.42);if(battery===0){lightOn=false;flashlight.intensity=0;toast('The flashlight battery is dead.',3000);sound('sting',.2)}}$('battery').textContent=Math.floor(battery)+'%';
- // creature search and pursuit; LOS is approximated by distance plus facing, hiding breaks chase
- if(monsterState!=='dormant'){
-  monsterTimer+=dt;let dx=player.x-monster.position.x,dz=player.z-monster.position.z,dist=Math.hypot(dx,dz);
-  if(monsterState==='search'){let a=gameTime*.28;monster.position.x+=Math.cos(a)*dt*.6;monster.position.z+=Math.sin(a)*dt*.5;if(dist<13||noiseTimer>0){monsterState='hunt';toast('It found you. Hide or run.',2600);sound('sting',.25)}}
-  if(monsterState==='hunt'&&!hidden){let speed=dist>8?1.9:2.35;monster.position.x+=dx/(dist||1)*speed*dt;monster.position.z+=dz/(dist||1)*speed*dt;monster.lookAt(player.x,1.4,player.z);heart=Math.min(100,heart+dt*(dist<12?14:3));if(dist<1.45)finish(false)}
-  else if(hidden){heart=Math.max(0,heart-dt*18);if(dist<5){monster.position.x+=(player.x+3-monster.position.x)*dt*.15;monster.position.z+=(player.z+3-monster.position.z)*dt*.15}else if(dist>12)monsterState='search'}
-  else heart=Math.max(0,heart-dt*8);
-  if(monsterState==='hunt'&&dist>22&&monsterTimer>28){monsterState='search';monsterTimer=0}
- }
- noiseTimer=Math.max(0,noiseTimer-dt);$('heart').textContent=heart>65?'RACING':heart>25?'UNEASY':'STEADY';
- // flicker interior lights in a restrained irregular rhythm
- if(Math.random()<.008){let l=scene.children.find(o=>o.isPointLight&&o.position.z< -10);if(l)l.intensity=l.intensity>.2?.08:1.2}
-}
-function animate(){if(!started)return;requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);if(introActive)updateIntro(dt);else update(dt);renderer.render(scene,camera)}
-init();
-})();
-</script></body></html>
+$('rerun').addEventListener('click',runTest);$('copy').addEventListener('click',copyReport);
+window.addEventListener('error',e=>fail(e.message||'Unexpected JavaScript error','SCRIPT ERROR'));
+runTest();
+</script>
+</body>
+</html>
